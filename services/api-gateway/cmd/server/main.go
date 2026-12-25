@@ -23,6 +23,7 @@ func main() {
 	cfg := server.Config{
 		HTTPAddr:     envOr("HTTP_ADDR", ":8080"),
 		PlanningURL:  strings.TrimRight(envOr("PLANNING_URL", "http://localhost:8081"), "/"),
+		VisionURL:    strings.TrimRight(envOr("VISION_URL", "http://localhost:8083"), "/"),
 		OrbitGRPC:    envOr("ORBIT_GRPC_ADDR", "localhost:50051"),
 		CORSOrigins:  strings.Split(envOr("CORS_ORIGINS", "http://localhost:5173"), ","),
 	}

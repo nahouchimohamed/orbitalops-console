@@ -20,6 +20,7 @@ import (
 type Config struct {
 	HTTPAddr    string
 	PlanningURL string
+	VisionURL   string
 	OrbitGRPC   string
 	CORSOrigins []string
 }
@@ -30,6 +31,16 @@ func New(cfg Config, logger *slog.Logger) (http.Handler, func(), error) {
 		return nil, nil, err
 	}
 	proxy := httputil.NewSingleHostReverseProxy(planningURL)
+
+	visionURL, err := url.Parse(cfg.VisionURL)
+	if err != nil {
+		return nil, nil, err
+	}
+	visionProxy := httputil.NewSingleHostReverseProxy(visionURL)
+	visionProxy.ErrorHandler = func(w http.ResponseWriter, req *http.Request, err error) {
+		logger.Warn("vision service unreachable", "path", req.URL.Path, "err", err)
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "imagery analysis is unavailable"})
+	}
 
 	conn, err := grpc.NewClient(cfg.OrbitGRPC, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
@@ -57,6 +68,7 @@ func New(cfg Config, logger *slog.Logger) (http.Handler, func(), error) {
 			"deps": map[string]string{
 				"planning": cfg.PlanningURL,
 				"orbit":    cfg.OrbitGRPC,
+				"vision":   cfg.VisionURL,
 			},
 		})
 	})
@@ -87,14 +99,25 @@ func New(cfg Config, logger *slog.Logger) (http.Handler, func(), error) {
 			_ = resp.Body.Close()
 		}
 		planningMS := time.Since(start).Milliseconds()
+		visionOK := false
+		if resp, err := client.Get(cfg.VisionURL + "/readyz"); err == nil {
+			visionOK = resp.StatusCode == 200
+			_ = resp.Body.Close()
+		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"gateway":             "ok",
 			"planning":            planningOK,
+			"vision":              visionOK,
 			"orbit":               conn.GetState().String(),
 			"planning_latency_ms": planningMS,
 			"time":                time.Now().UTC(),
 		})
 	})
+
+	// Imagery analysis lives in the Python vision service
+	for _, route := range []string{"/api/v1/analyses", "/api/v1/analyses/*", "/api/v1/water-model"} {
+		r.Handle(route, visionProxy)
+	}
 
 	// Proxy planning REST under /api/v1/*
 	r.Handle("/api/v1/*", http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
