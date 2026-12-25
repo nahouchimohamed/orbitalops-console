@@ -33,6 +33,11 @@ variable "image_tag" {
   type = string
 }
 
+variable "model_prefix" {
+  description = "Folder in the artifacts bucket holding water_optical.onnx and its .json file."
+  type        = string
+}
+
 variable "cpu" {
   type    = number
   default = 2048

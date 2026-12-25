@@ -31,6 +31,25 @@ resource "aws_iam_role_policy" "read_secret" {
   policy = data.aws_iam_policy_document.read_secret.json
 }
 
+# The running containers may read exported models and nothing else in the bucket.
+resource "aws_iam_role" "task" {
+  name               = "${var.name}-task"
+  assume_role_policy = data.aws_iam_policy_document.assume.json
+}
+
+data "aws_iam_policy_document" "read_model" {
+  statement {
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.artifacts.arn}/${var.model_prefix}/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "read_model" {
+  name   = "read-model"
+  role   = aws_iam_role.task.id
+  policy = data.aws_iam_policy_document.read_model.json
+}
+
 resource "aws_cloudwatch_log_group" "vision" {
   name              = "/ecs/${var.name}"
   retention_in_days = 30
@@ -57,6 +76,17 @@ resource "aws_security_group" "vision" {
   }
 }
 
+locals {
+  logs = {
+    logDriver = "awslogs"
+    options = {
+      awslogs-group         = aws_cloudwatch_log_group.vision.name
+      awslogs-region        = var.region
+      awslogs-stream-prefix = "vision"
+    }
+  }
+}
+
 resource "aws_ecs_cluster" "vision" {
   name = var.name
 }
@@ -68,12 +98,32 @@ resource "aws_ecs_task_definition" "vision" {
   cpu                      = var.cpu
   memory                   = var.memory
   execution_role_arn       = aws_iam_role.execution.arn
+  task_role_arn            = aws_iam_role.task.arn
 
+  volume {
+    name = "models"
+  }
+
+  # A short-lived container fetches the model first, so the image holds no weights.
   container_definitions = jsonencode([{
+    name       = "fetch-model"
+    image      = "public.ecr.aws/aws-cli/aws-cli:2.17.0"
+    essential  = false
+    entryPoint = ["sh", "-c"]
+    command = [join(" && ", [
+      for file in ["water_optical.onnx", "water_optical.json"] :
+      "aws s3 cp s3://${aws_s3_bucket.artifacts.bucket}/${var.model_prefix}/${file} /models/${file}"
+    ])]
+    mountPoints      = [{ sourceVolume = "models", containerPath = "/models" }]
+    logConfiguration = local.logs
+    }, {
     name         = "vision"
     image        = "${aws_ecr_repository.vision.repository_url}:${var.image_tag}"
     essential    = true
     portMappings = [{ containerPort = 8083 }]
+    environment  = [{ name = "MODEL_PATH", value = "/models/water_optical.onnx" }]
+    dependsOn    = [{ containerName = "fetch-model", condition = "SUCCESS" }]
+    mountPoints  = [{ sourceVolume = "models", containerPath = "/models", readOnly = true }]
     secrets      = [{ name = "DATABASE_URL", valueFrom = var.database_url_secret_arn }]
     healthCheck = {
       command = [
@@ -82,14 +132,7 @@ resource "aws_ecs_task_definition" "vision" {
       ]
       startPeriod = 30
     }
-    logConfiguration = {
-      logDriver = "awslogs"
-      options = {
-        awslogs-group         = aws_cloudwatch_log_group.vision.name
-        awslogs-region        = var.region
-        awslogs-stream-prefix = "vision"
-      }
-    }
+    logConfiguration = local.logs
   }])
 }
 

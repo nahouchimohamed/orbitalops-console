@@ -21,7 +21,7 @@ resource "aws_ecr_lifecycle_policy" "vision" {
   })
 }
 
-# Training data, checkpoints and metric reports. The service itself never reads it.
+# Training data, checkpoints, reports and the exported models that the service loads.
 resource "aws_s3_bucket" "artifacts" {
   bucket = "${var.name}-artifacts-${data.aws_caller_identity.current.account_id}"
 }
