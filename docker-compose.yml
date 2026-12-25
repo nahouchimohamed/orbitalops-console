@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: orbital
       POSTGRES_DB: orbitalops
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -60,6 +60,18 @@ services:
       orbit-service:
         condition: service_started
 
+  vision-service:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.vision
+    ports:
+      - "8083:8083"
+    environment:
+      DATABASE_URL: postgres://orbital:orbital@postgres:5432/orbitalops?sslmode=disable
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   api-gateway:
     build:
       context: .
@@ -69,12 +81,14 @@ services:
     environment:
       HTTP_ADDR: ":8080"
       PLANNING_URL: http://planning-service:8081
+      VISION_URL: http://vision-service:8083
       ORBIT_GRPC_ADDR: orbit-service:50051
       CORS_ORIGINS: http://localhost:5173
       LOG_LEVEL: info
     depends_on:
       - planning-service
       - orbit-service
+      - vision-service
 
   frontend:
     build:

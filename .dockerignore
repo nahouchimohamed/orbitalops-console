@@ -1,0 +1,5 @@
+.git
+**/node_modules
+**/__pycache__
+services/vision-service/data
+services/vision-service/runs

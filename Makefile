@@ -1,4 +1,4 @@
-.PHONY: up down logs test test-go test-frontend migrate proto
+.PHONY: up down logs test test-go test-frontend test-vision migrate proto
 
 up:
 	docker compose up --build -d
@@ -12,7 +12,7 @@ logs:
 migrate:
 	docker compose run --rm migrate
 
-test: test-go test-frontend
+test: test-go test-frontend test-vision
 
 test-go:
 	cd services/orbit-service && go test ./...
@@ -21,6 +21,9 @@ test-go:
 
 test-frontend:
 	cd frontend && npm ci && npm test -- --run
+
+test-vision:
+	cd services/vision-service && python -m pytest -q
 
 proto:
 	@echo "Proto stubs are checked in under services/orbit-service/internal/gen"
