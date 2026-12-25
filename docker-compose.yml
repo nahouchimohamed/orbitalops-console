@@ -66,7 +66,10 @@ services:
       dockerfile: deploy/docker/Dockerfile.vision
     ports:
       - "8083:8083"
+    volumes:
+      - ./services/vision-service/models:/models:ro
     environment:
+      MODEL_PATH: /models/water_optical.onnx
       DATABASE_URL: postgres://orbital:orbital@postgres:5432/orbitalops?sslmode=disable
     depends_on:
       migrate:

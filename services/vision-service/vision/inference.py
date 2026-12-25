@@ -9,7 +9,7 @@ import onnxruntime as ort
 from vision.bands import OPTICAL
 from vision.raster import predict_tiled
 
-DEFAULT_MODEL = Path(__file__).parent / "weights" / "water_optical.onnx"
+DEFAULT_MODEL = Path("models/water_optical.onnx")
 
 
 class WaterModel:

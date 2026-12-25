@@ -70,6 +70,6 @@ def export(checkpoint: Path, target: Path, tile: int = 512, tolerance: float = 1
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, default=Path("runs/optical.pt"))
-    parser.add_argument("--out", type=Path, default=Path("vision/weights/water_optical.onnx"))
+    parser.add_argument("--out", type=Path, default=Path("models/water_optical.onnx"))
     args = parser.parse_args()
     print(f"largest difference from PyTorch: {export(args.checkpoint, args.out):.2e}")

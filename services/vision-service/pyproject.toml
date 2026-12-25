@@ -24,14 +24,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-train = ["matplotlib>=3.9", "onnx>=1.16", "torch>=2.4", "torchvision>=0.19"]
+train = ["matplotlib>=3.9", "onnx>=1.16", "onnxscript>=0.1", "torch>=2.4", "torchvision>=0.19"]
 dev = ["pytest>=8.3", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
 include = ["vision*"]
-
-[tool.setuptools.package-data]
-vision = ["weights/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

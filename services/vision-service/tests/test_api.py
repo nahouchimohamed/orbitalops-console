@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from vision.api import create_app
+from vision.api import build, create_app
 
 
 class MemoryStore:
@@ -109,3 +109,14 @@ def test_readiness_follows_the_database(client, store):
     assert client.get("/readyz").status_code == 200
     store.online = False
     assert client.get("/readyz").status_code == 503
+
+
+def test_without_a_model_old_results_stay_readable(store, body, monkeypatch, tmp_path):
+    monkeypatch.setenv("MODEL_PATH", str(tmp_path / "missing.onnx"))
+    monkeypatch.setattr("vision.api.Store", lambda _: store)
+    with TestClient(build()) as client:
+        assert client.get("/readyz").status_code == 200
+        assert client.get("/api/v1/analyses").json() == []
+        refused = client.post("/api/v1/analyses", json=body)
+        assert refused.status_code == 503
+        assert "No water model" in refused.json()["detail"]

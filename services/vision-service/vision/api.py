@@ -19,6 +19,9 @@ from vision.pipeline import Pipeline
 from vision.store import Store
 from vision.worker import Worker
 
+logger = logging.getLogger(__name__)
+
+NO_MODEL = "No water model is installed. Train and export one, or set MODEL_PATH"
 MAX_AREA_KM2 = 2_500
 MAX_DAYS = 731
 FIRST_IMAGE = date(2015, 6, 27)
@@ -73,7 +76,9 @@ class AnalysisRequest(BaseModel):
         return self
 
 
-def create_app(store: Store, worker: Worker | None, model_info: dict) -> FastAPI:
+def create_app(store: Store, worker: Worker | None, model_info: dict | None) -> FastAPI:
+    """Without a model the service still serves old results, but accepts no new analyses."""
+
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         store.open()
@@ -101,10 +106,14 @@ def create_app(store: Store, worker: Worker | None, model_info: dict) -> FastAPI
 
     @app.get("/api/v1/water-model")
     def model() -> dict:
+        if model_info is None:
+            raise HTTPException(503, NO_MODEL)
         return model_info
 
     @app.post("/api/v1/analyses", status_code=202)
     def create(request: AnalysisRequest) -> dict:
+        if model_info is None:
+            raise HTTPException(503, NO_MODEL)
         return store.create(request.model_dump())
 
     @app.get("/api/v1/analyses")
@@ -142,6 +151,9 @@ def build() -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     settings = Settings()
     store = Store(settings.database_url)
+    if not settings.model_path.exists():
+        logger.warning("%s (looked for %s)", NO_MODEL, settings.model_path)
+        return create_app(store, None, None)
     model = WaterModel(settings.model_path, settings.inference_threads)
     worker = Worker(store, Pipeline(Catalog(settings.stac_url), model))
     return create_app(store, worker, model.info)

@@ -97,6 +97,8 @@ paths:
       responses:
         "200":
           description: Model information
+        "503":
+          description: No model is installed
   /api/v1/analyses:
     get:
       summary: List the 50 latest water analyses
@@ -143,6 +145,8 @@ paths:
           description: The area or the period is not valid
         "502":
           description: The vision service is not running
+        "503":
+          description: No model is installed
   /api/v1/analyses/{id}:
     parameters:
       - $ref: "#/components/parameters/AnalysisId"

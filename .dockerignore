@@ -3,3 +3,4 @@
 **/__pycache__
 services/vision-service/data
 services/vision-service/runs
+services/vision-service/models
