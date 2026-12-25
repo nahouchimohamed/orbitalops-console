@@ -10,6 +10,7 @@ import torch
 from torch.utils.data import Dataset
 
 from vision.bands import (
+    HAZE,
     IGNORE,
     RADAR,
     REFLECTANCE_SCALE,
@@ -49,6 +50,14 @@ def load_split(root: Path, split: str) -> Chips:
     return Chips(names, np.stack([p[0] for p in pairs]), np.stack([p[1] for p in pairs]))
 
 
+def without_haze(chips: Chips) -> Chips:
+    """Imitate the surface reflectance that the live service reads."""
+    images = chips.images.copy()
+    haze = np.array(HAZE, dtype=np.float32)[:, None, None]
+    images[:, len(RADAR) :] = (images[:, len(RADAR) :] - haze).clip(min=0)
+    return Chips(chips.names, images, chips.labels)
+
+
 def channel_stats(chips: Chips) -> tuple[np.ndarray, np.ndarray]:
     """Mean and standard deviation of each channel over labelled pixels."""
     pixels = np.moveaxis(chips.images, 1, 0)[:, chips.labels != IGNORE].astype(np.float64)
@@ -58,8 +67,8 @@ def channel_stats(chips: Chips) -> tuple[np.ndarray, np.ndarray]:
 class CropDataset(Dataset):
     """Random crops with flips, rotations and radiometric jitter.
 
-    The jitter matters for live use: Copernicus surface reflectance is darker than the
-    top-of-atmosphere reflectance in Sen1Floods11, so gain and offset must not be relied on.
+    Removing a random amount of haze matters for live use. Without it the network learns that
+    water is never very dark and misses clear sea in atmospherically corrected images.
     """
 
     def __init__(self, chips: Chips, modality: str, size: int = 256, repeats: int = 2):
@@ -93,5 +102,5 @@ class CropDataset(Dataset):
         radar, optical = image[: len(RADAR)], image[len(RADAR) :]
         radar = radar + torch.randn(len(RADAR), 1, 1) * 0.5
         gain = 1 + (torch.rand(()) - 0.5) * 0.4 + torch.randn(len(optical), 1, 1) * 0.05
-        haze = (torch.rand(()) - 0.7) * 0.1
-        return torch.cat([radar, (optical * gain + haze).clamp(min=0)])
+        haze = torch.tensor(HAZE).view(-1, 1, 1) * (torch.rand(()) * 1.8 - 0.2)
+        return torch.cat([radar, (optical * gain - haze).clamp(min=0)])

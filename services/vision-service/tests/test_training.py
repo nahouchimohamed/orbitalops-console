@@ -4,7 +4,7 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from vision.bands import IGNORE, MODALITIES  # noqa: E402
-from vision.dataset import Chips, CropDataset  # noqa: E402
+from vision.dataset import Chips, CropDataset, without_haze  # noqa: E402
 from vision.download import parse_split  # noqa: E402
 from vision.export import export  # noqa: E402
 from vision.inference import WaterModel  # noqa: E402
@@ -44,6 +44,24 @@ def test_crops_keep_image_and_label_aligned():
     for _ in range(20):
         image, target = dataset[0]
         assert torch.equal(image[0] > 50, target == 1)
+
+
+def test_haze_removal_darkens_optical_bands_only(chips):
+    clear = without_haze(chips)
+    assert np.array_equal(clear.images[:, :2], chips.images[:, :2])
+    assert (clear.images[:, 2:] <= chips.images[:, 2:]).all()
+    assert clear.images.min() >= 0
+    assert (chips.images[:, 2] - clear.images[:, 2]).max() == pytest.approx(0.075)
+
+
+def test_training_crops_reach_the_darkness_of_live_water():
+    """Clear sea off Jakarta had a blue reflectance of 0.01, far below the training chips."""
+    images = np.full((1, 8, 64, 64), 0.09, dtype=np.float32)
+    dataset = CropDataset(Chips(["A_1"], images, np.ones((1, 64, 64), np.uint8)), "optical", 64)
+    torch.manual_seed(0)
+    blue = [dataset[0][0][0].mean().item() for _ in range(100)]
+    assert min(blue) < 0.01
+    assert max(blue) > 0.08
 
 
 def test_loss_ignores_unlabelled_pixels():

@@ -11,7 +11,7 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader
 
 from vision.bands import IGNORE, MODALITIES, channel_indices
-from vision.dataset import Chips, CropDataset, channel_stats, load_split
+from vision.dataset import Chips, CropDataset, channel_stats, load_split, without_haze
 from vision.metrics import confusion, iou
 from vision.model import WaterNet
 
@@ -44,6 +44,14 @@ def predict(model: WaterNet, chips: Chips, modality: str, batch: int = 8) -> np.
     return np.concatenate(outputs)
 
 
+def join(first: Chips, second: Chips) -> Chips:
+    return Chips(
+        first.names + second.names,
+        np.concatenate([first.images, second.images]),
+        np.concatenate([first.labels, second.labels]),
+    )
+
+
 def chip_counts(masks: np.ndarray, chips: Chips) -> np.ndarray:
     return np.stack([confusion(m, y) for m, y in zip(masks, chips.labels, strict=True)])
 
@@ -58,6 +66,8 @@ def train(args: argparse.Namespace) -> None:
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.threads)
     train_chips, valid_chips = load_split(args.data, "train"), load_split(args.data, "valid")
+    # Select on both kinds of reflectance: one is used for scoring, the other in live use.
+    valid_chips = join(valid_chips, without_haze(valid_chips))
 
     channels = channel_indices(args.modality)
     mean, std = channel_stats(train_chips)

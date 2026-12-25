@@ -12,12 +12,13 @@ import numpy as np
 
 from vision.bands import IGNORE, MODALITIES
 from vision.baselines import mndwi, ndwi, otsu_radar
-from vision.dataset import Chips, load_split
+from vision.dataset import Chips, load_split, without_haze
 from vision.export import load_checkpoint
 from vision.metrics import bootstrap, bootstrap_gain, f1, iou
 from vision.train import best_threshold, chip_counts, predict
 
 INDEX_THRESHOLDS = np.round(np.arange(-0.5, 0.51, 0.02), 2)
+HAZE_REMOVED = "_haze_removed"
 BASELINES = ("ndwi", "mndwi", "otsu_radar")
 
 
@@ -26,13 +27,24 @@ def index_scores(chips: Chips, index) -> np.ndarray:
 
 
 def baseline_masks(valid: Chips, splits: dict[str, Chips]) -> tuple[dict, dict]:
-    """Masks per method and split. Index thresholds are tuned on validation, like the networks."""
+    """Masks per method and split.
+
+    Index thresholds are tuned on validation chips with the same kind of reflectance as the
+    split, which gives the baselines their best chance. The networks use one threshold for both.
+    """
+    tuning = {False: valid, True: without_haze(valid)}
     masks: dict[str, dict[str, np.ndarray]] = {}
     thresholds = {}
     for name, index in (("ndwi", ndwi), ("mndwi", mndwi)):
-        cut, _ = best_threshold(index_scores(valid, index), valid, INDEX_THRESHOLDS)
-        thresholds[name] = cut
-        masks[name] = {split: index_scores(c, index) > cut for split, c in splits.items()}
+        cuts = {
+            clear: best_threshold(index_scores(chips, index), chips, INDEX_THRESHOLDS)[0]
+            for clear, chips in tuning.items()
+        }
+        thresholds[name], thresholds[name + HAZE_REMOVED] = cuts[False], cuts[True]
+        masks[name] = {
+            split: index_scores(chips, index) > cuts[split.endswith(HAZE_REMOVED)]
+            for split, chips in splits.items()
+        }
     masks["otsu_radar"] = {
         split: np.stack(
             [otsu_radar(x, y != IGNORE) for x, y in zip(c.images, c.labels, strict=True)]
@@ -100,6 +112,7 @@ def failure_figure(chips: Chips, masks: np.ndarray, path: Path, rows: int = 4) -
 def evaluate(data: Path, runs: Path, report: Path, figure: Path) -> dict:
     valid = load_split(data, "valid")
     splits = {name: load_split(data, name) for name in ("test", "bolivia")}
+    splits |= {name + HAZE_REMOVED: without_haze(chips) for name, chips in splits.items()}
     masks, thresholds = baseline_masks(valid, splits)
     for modality in MODALITIES:
         checkpoint = runs / f"{modality}.pt"

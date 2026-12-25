@@ -11,6 +11,10 @@ OPTICAL = ("B02", "B03", "B04", "B08", "B11", "B12")
 SEN1FLOODS11_OPTICAL_INDEX = (1, 2, 3, 7, 11, 12)
 REFLECTANCE_SCALE = 10_000.0
 
+# Approximate light scattered by clear air into each optical band. Sen1Floods11 still contains
+# it, live surface reflectance does not, which makes clear water up to ten times darker there.
+HAZE = (0.075, 0.045, 0.028, 0.012, 0.003, 0.001)
+
 MODALITIES: dict[str, tuple[str, ...]] = {
     "radar": RADAR,
     "optical": OPTICAL,

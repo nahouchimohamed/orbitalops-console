@@ -1,0 +1,451 @@
+{
+  "thresholds": {
+    "ndwi": -0.08,
+    "ndwi_haze_removed": -0.16,
+    "mndwi": 0.14,
+    "mndwi_haze_removed": -0.04,
+    "radar": 0.3,
+    "optical": 0.4,
+    "fusion": 0.5
+  },
+  "splits": {
+    "test": {
+      "chips": 90,
+      "strongest_baseline": "mndwi",
+      "methods": {
+        "ndwi": {
+          "iou": {
+            "value": 0.7301,
+            "low": 0.6039,
+            "high": 0.8204
+          },
+          "f1": {
+            "value": 0.844,
+            "low": 0.753,
+            "high": 0.9013
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.0554,
+            "low": -0.1586,
+            "high": 0.0338
+          }
+        },
+        "mndwi": {
+          "iou": {
+            "value": 0.7855,
+            "low": 0.6999,
+            "high": 0.8453
+          },
+          "f1": {
+            "value": 0.8799,
+            "low": 0.8234,
+            "high": 0.9162
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          }
+        },
+        "otsu_radar": {
+          "iou": {
+            "value": 0.2072,
+            "low": 0.1421,
+            "high": 0.2756
+          },
+          "f1": {
+            "value": 0.3433,
+            "low": 0.2488,
+            "high": 0.4321
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.5783,
+            "low": -0.6397,
+            "high": -0.5134
+          }
+        },
+        "radar": {
+          "iou": {
+            "value": 0.6439,
+            "low": 0.5006,
+            "high": 0.7531
+          },
+          "f1": {
+            "value": 0.7834,
+            "low": 0.6672,
+            "high": 0.8591
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.1416,
+            "low": -0.2534,
+            "high": -0.0462
+          }
+        },
+        "optical": {
+          "iou": {
+            "value": 0.8481,
+            "low": 0.7888,
+            "high": 0.8901
+          },
+          "f1": {
+            "value": 0.9178,
+            "low": 0.882,
+            "high": 0.9419
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.0626,
+            "low": 0.0352,
+            "high": 0.1004
+          }
+        },
+        "fusion": {
+          "iou": {
+            "value": 0.8355,
+            "low": 0.7682,
+            "high": 0.8857
+          },
+          "f1": {
+            "value": 0.9104,
+            "low": 0.8689,
+            "high": 0.9394
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.05,
+            "low": 0.0097,
+            "high": 0.0999
+          }
+        }
+      }
+    },
+    "bolivia": {
+      "chips": 15,
+      "strongest_baseline": "ndwi",
+      "methods": {
+        "ndwi": {
+          "iou": {
+            "value": 0.7946,
+            "low": 0.668,
+            "high": 0.8707
+          },
+          "f1": {
+            "value": 0.8855,
+            "low": 0.801,
+            "high": 0.9309
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          }
+        },
+        "mndwi": {
+          "iou": {
+            "value": 0.701,
+            "low": 0.5109,
+            "high": 0.8079
+          },
+          "f1": {
+            "value": 0.8242,
+            "low": 0.6763,
+            "high": 0.8938
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.0936,
+            "low": -0.1769,
+            "high": -0.0371
+          }
+        },
+        "otsu_radar": {
+          "iou": {
+            "value": 0.3483,
+            "low": 0.1477,
+            "high": 0.5366
+          },
+          "f1": {
+            "value": 0.5166,
+            "low": 0.2573,
+            "high": 0.6984
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.4463,
+            "low": -0.5773,
+            "high": -0.2744
+          }
+        },
+        "radar": {
+          "iou": {
+            "value": 0.646,
+            "low": 0.4556,
+            "high": 0.7299
+          },
+          "f1": {
+            "value": 0.785,
+            "low": 0.626,
+            "high": 0.8438
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.1486,
+            "low": -0.2375,
+            "high": -0.0826
+          }
+        },
+        "optical": {
+          "iou": {
+            "value": 0.7906,
+            "low": 0.6684,
+            "high": 0.8593
+          },
+          "f1": {
+            "value": 0.8831,
+            "low": 0.8012,
+            "high": 0.9243
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.004,
+            "low": -0.0444,
+            "high": 0.033
+          }
+        },
+        "fusion": {
+          "iou": {
+            "value": 0.7622,
+            "low": 0.6226,
+            "high": 0.8486
+          },
+          "f1": {
+            "value": 0.8651,
+            "low": 0.7674,
+            "high": 0.9181
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.0324,
+            "low": -0.0851,
+            "high": 0.0098
+          }
+        }
+      }
+    },
+    "test_haze_removed": {
+      "chips": 90,
+      "strongest_baseline": "mndwi",
+      "methods": {
+        "ndwi": {
+          "iou": {
+            "value": 0.6743,
+            "low": 0.5516,
+            "high": 0.7633
+          },
+          "f1": {
+            "value": 0.8055,
+            "low": 0.711,
+            "high": 0.8658
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.1248,
+            "low": -0.2053,
+            "high": -0.0582
+          }
+        },
+        "mndwi": {
+          "iou": {
+            "value": 0.7991,
+            "low": 0.7135,
+            "high": 0.8554
+          },
+          "f1": {
+            "value": 0.8883,
+            "low": 0.8328,
+            "high": 0.922
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          }
+        },
+        "otsu_radar": {
+          "iou": {
+            "value": 0.2072,
+            "low": 0.1421,
+            "high": 0.2756
+          },
+          "f1": {
+            "value": 0.3433,
+            "low": 0.2488,
+            "high": 0.4321
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.5919,
+            "low": -0.6524,
+            "high": -0.5264
+          }
+        },
+        "radar": {
+          "iou": {
+            "value": 0.6439,
+            "low": 0.5006,
+            "high": 0.7531
+          },
+          "f1": {
+            "value": 0.7834,
+            "low": 0.6672,
+            "high": 0.8591
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.1552,
+            "low": -0.2674,
+            "high": -0.0622
+          }
+        },
+        "optical": {
+          "iou": {
+            "value": 0.8446,
+            "low": 0.7834,
+            "high": 0.8892
+          },
+          "f1": {
+            "value": 0.9158,
+            "low": 0.8785,
+            "high": 0.9413
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.0455,
+            "low": 0.0178,
+            "high": 0.089
+          }
+        },
+        "fusion": {
+          "iou": {
+            "value": 0.8334,
+            "low": 0.7618,
+            "high": 0.8869
+          },
+          "f1": {
+            "value": 0.9091,
+            "low": 0.8648,
+            "high": 0.9401
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.0343,
+            "low": -0.0113,
+            "high": 0.0883
+          }
+        }
+      }
+    },
+    "bolivia_haze_removed": {
+      "chips": 15,
+      "strongest_baseline": "mndwi",
+      "methods": {
+        "ndwi": {
+          "iou": {
+            "value": 0.4419,
+            "low": 0.2567,
+            "high": 0.5115
+          },
+          "f1": {
+            "value": 0.6129,
+            "low": 0.4086,
+            "high": 0.6768
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.1253,
+            "low": -0.1691,
+            "high": -0.0646
+          }
+        },
+        "mndwi": {
+          "iou": {
+            "value": 0.5672,
+            "low": 0.3534,
+            "high": 0.6506
+          },
+          "f1": {
+            "value": 0.7238,
+            "low": 0.5222,
+            "high": 0.7883
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          }
+        },
+        "otsu_radar": {
+          "iou": {
+            "value": 0.3483,
+            "low": 0.1477,
+            "high": 0.5366
+          },
+          "f1": {
+            "value": 0.5166,
+            "low": 0.2573,
+            "high": 0.6984
+          },
+          "iou_gain_over_baseline": {
+            "value": -0.2189,
+            "low": -0.3416,
+            "high": -0.066
+          }
+        },
+        "radar": {
+          "iou": {
+            "value": 0.646,
+            "low": 0.4556,
+            "high": 0.7299
+          },
+          "f1": {
+            "value": 0.785,
+            "low": 0.626,
+            "high": 0.8438
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.0789,
+            "low": 0.0028,
+            "high": 0.1887
+          }
+        },
+        "optical": {
+          "iou": {
+            "value": 0.7983,
+            "low": 0.6742,
+            "high": 0.8657
+          },
+          "f1": {
+            "value": 0.8878,
+            "low": 0.8054,
+            "high": 0.928
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.2311,
+            "low": 0.1743,
+            "high": 0.3432
+          }
+        },
+        "fusion": {
+          "iou": {
+            "value": 0.7504,
+            "low": 0.6178,
+            "high": 0.8358
+          },
+          "f1": {
+            "value": 0.8574,
+            "low": 0.7638,
+            "high": 0.9106
+          },
+          "iou_gain_over_baseline": {
+            "value": 0.1832,
+            "low": 0.1123,
+            "high": 0.304
+          }
+        }
+      }
+    }
+  },
+  "worst_optical_chips": [
+    "Pakistan_849790",
+    "Ghana_866994",
+    "Paraguay_232281",
+    "Spain_7387658"
+  ]
+}
