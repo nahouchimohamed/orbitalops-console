@@ -91,3 +91,105 @@ paths:
       responses:
         "200":
           description: Plans
+  /api/v1/water-model:
+    get:
+      summary: Version, bands and threshold of the water model in use
+      responses:
+        "200":
+          description: Model information
+  /api/v1/analyses:
+    get:
+      summary: List the 50 latest water analyses
+      responses:
+        "200":
+          description: Analyses, newest first
+    post:
+      summary: Queue a water analysis over an area and a period
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, aoi_geojson, date_from, date_to]
+              properties:
+                name:
+                  type: string
+                  maxLength: 120
+                aoi_geojson:
+                  type: object
+                  description: Polygon or MultiPolygon whose bounding box is at most 2,500 km²
+                date_from:
+                  type: string
+                  format: date
+                date_to:
+                  type: string
+                  format: date
+                  description: At most two years after date_from
+                max_scenes:
+                  type: integer
+                  minimum: 1
+                  maximum: 16
+                  default: 8
+                max_cloud:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+                  default: 40
+      responses:
+        "202":
+          description: Queued analysis
+        "422":
+          description: The area or the period is not valid
+        "502":
+          description: The vision service is not running
+  /api/v1/analyses/{id}:
+    parameters:
+      - $ref: "#/components/parameters/AnalysisId"
+    get:
+      summary: Status of an analysis and water statistics for each date
+      responses:
+        "200":
+          description: Analysis with its scenes
+        "404":
+          description: Not found
+  /api/v1/analyses/{id}/scenes/{scene_id}/layers:
+    parameters:
+      - $ref: "#/components/parameters/AnalysisId"
+      - $ref: "#/components/parameters/SceneId"
+    get:
+      summary: Water and new water polygons as GeoJSON
+      responses:
+        "200":
+          description: Two feature collections, water and new_water
+        "404":
+          description: Not found
+  /api/v1/analyses/{id}/scenes/{scene_id}/preview.jpg:
+    parameters:
+      - $ref: "#/components/parameters/AnalysisId"
+      - $ref: "#/components/parameters/SceneId"
+    get:
+      summary: True-colour preview in Web Mercator
+      responses:
+        "200":
+          description: JPEG image
+          content:
+            image/jpeg: {}
+        "404":
+          description: Not found
+components:
+  parameters:
+    AnalysisId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SceneId:
+      in: path
+      name: scene_id
+      required: true
+      schema:
+        type: string
+        format: uuid
