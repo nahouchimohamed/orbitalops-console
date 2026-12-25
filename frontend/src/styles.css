@@ -700,3 +700,111 @@ button.ghost.nav-active {
   color: var(--accent);
   background: rgba(61, 184, 255, 0.1);
 }
+
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.6rem;
+}
+.field-pair .filter-row {
+  margin-bottom: 0;
+}
+
+.water-chart {
+  margin: 0;
+}
+.water-chart figcaption {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.water-chart svg {
+  width: 100%;
+  height: auto;
+}
+.water-line {
+  fill: none;
+  stroke: #2f9fde;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.water-dot {
+  fill: #2f9fde;
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.water-dot.unusual {
+  fill: var(--warn);
+}
+.water-crosshair {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.water-hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+}
+.water-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.water-readout strong {
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.scene-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.scene-table th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.scene-table th,
+.scene-table td {
+  padding: 0.4rem 0.3rem;
+  border-bottom: 1px solid var(--panel-border);
+  text-align: right;
+}
+.scene-table th:first-child,
+.scene-table td:first-child {
+  text-align: left;
+}
+.scene-table tbody tr {
+  cursor: pointer;
+}
+.scene-table tbody tr.active {
+  background: rgba(61, 184, 255, 0.14);
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  color: var(--muted);
+}
+.map-legend .swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+}
+.map-legend .swatch.water {
+  background: var(--accent);
+}
+.map-legend .swatch.new-water {
+  background: var(--warn);
+  margin-left: 0.4rem;
+}
+.map-legend label {
+  margin-left: 0.6rem;
+}

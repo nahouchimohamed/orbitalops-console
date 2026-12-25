@@ -11,13 +11,14 @@ import {
 } from "./api";
 import { Dashboard } from "./components/Dashboard";
 import { GroundTrackMap } from "./components/GroundTrackMap";
+import { ImageryView } from "./components/ImageryView";
 import { filterPassesByMinEl, sortPassesByAOS, sortPassesByElevation } from "./passFilters";
 import { passQuality } from "./passQuality";
 import { nextPass, relativeFromNow } from "./nextPass";
 import { downloadText, passesToCSV } from "./exportCsv";
 import { formatDurationMin, formatElevation } from "./format";
 
-type View = "dashboard" | "ops";
+type View = "dashboard" | "ops" | "imagery";
 
 export default function App() {
   const [view, setView] = useState<View>("dashboard");
@@ -86,6 +87,7 @@ export default function App() {
       }
       if (e.key === "d") setView("dashboard");
       if (e.key === "o") setView("ops");
+      if (e.key === "i") setView("imagery");
       if (e.key === "r") void loadBase();
     };
     window.addEventListener("keydown", onKey);
@@ -174,7 +176,7 @@ export default function App() {
         <div className="brand">
           <h1>OrbitalOps Console</h1>
           <span>Spacecraft control lite — constellation mission planning</span>
-          <span className="shortcut-hint">Keys: D dashboard · O operations · R refresh</span>
+          <span className="shortcut-hint">Keys: D dashboard · O operations · I imagery · R refresh</span>
         </div>
         <nav className="view-nav" aria-label="Primary">
           <button
@@ -196,6 +198,16 @@ export default function App() {
             }}
           >
             Operations
+          </button>
+          <button
+            type="button"
+            className={view === "imagery" ? "nav-active" : ""}
+            onClick={() => {
+              setError(null);
+              setView("imagery");
+            }}
+          >
+            Imagery
           </button>
         </nav>
         <div className="header-right">
@@ -232,6 +244,8 @@ export default function App() {
           planStatusFilter={planStatusFilter}
           onOpenOps={() => setView("ops")}
         />
+      ) : view === "imagery" ? (
+        <ImageryView />
       ) : (
         <div className="layout">
           <aside className="panel">
